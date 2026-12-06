@@ -16,10 +16,14 @@
 
 package org.springframework.cloud.zookeeper.serviceregistry;
 
+import org.springframework.boot.actuate.autoconfigure.endpoint.condition.ConditionalOnAvailableEndpoint;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
 import org.springframework.cloud.client.serviceregistry.AutoServiceRegistrationAutoConfiguration;
 import org.springframework.cloud.zookeeper.discovery.ConditionalOnZookeeperDiscoveryEnabled;
 import org.springframework.cloud.zookeeper.discovery.ZookeeperDiscoveryAutoConfiguration;
@@ -80,6 +84,25 @@ public class ZookeeperAutoServiceRegistrationAutoConfiguration {
 		// TODO add customizer?
 
 		return builder.build();
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnClass(HealthEndpoint.class)
+	@ConditionalOnBean(HealthEndpoint.class)
+	@ConditionalOnProperty(value = "spring.cloud.zookeeper.discovery.publish-instance-health-status",
+			havingValue = "true")
+	protected static class ZookeeperHealthPublishingConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean
+		@ConditionalOnAvailableEndpoint(endpoint = HealthEndpoint.class)
+		public ZookeeperInstanceHealthPublisher zookeeperInstanceHealthPublisher(HealthEndpoint healthEndpoint,
+				ZookeeperServiceRegistry zookeeperServiceRegistry, ZookeeperRegistration zookeeperRegistration,
+				ZookeeperAutoServiceRegistration autoServiceRegistration, ZookeeperDiscoveryProperties properties) {
+			return new ZookeeperInstanceHealthPublisher(healthEndpoint, zookeeperServiceRegistry, zookeeperRegistration,
+					autoServiceRegistration, properties);
+		}
+
 	}
 
 }
