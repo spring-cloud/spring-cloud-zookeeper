@@ -83,7 +83,8 @@ public class ZookeeperDiscoveryHealthPublishingTests {
 	@Test
 	public void shouldPublishHealthStatusTransitionsToServiceRegistry() {
 		then(this.healthPublisher.isRunning()).isTrue();
-		then(this.zookeeperServiceRegistry.getStatus(this.zookeeperRegistration)).isEqualTo("UP");
+		await().atMost(5, TimeUnit.SECONDS)
+			.until(() -> "UP".equals(this.zookeeperServiceRegistry.getStatus(this.zookeeperRegistration)));
 
 		this.toggleableHealthIndicator.setHealthy(false);
 		await().atMost(5, TimeUnit.SECONDS)
