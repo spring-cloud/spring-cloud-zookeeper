@@ -16,6 +16,7 @@
 
 package org.springframework.cloud.zookeeper.discovery;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -98,6 +99,18 @@ public class ZookeeperDiscoveryProperties {
 	 * {@link StatusConstants#STATUS_UP}).
 	 */
 	private String initialStatus = StatusConstants.STATUS_UP;
+
+	/**
+	 * Publish the instance health status based on Actuator {@code HealthEndpoint} to the
+	 * service registry.
+	 */
+	private boolean publishInstanceHealthStatus = false;
+
+	/**
+	 * Interval between instance health status checks when
+	 * {@link #publishInstanceHealthStatus} is enabled.
+	 */
+	private Duration healthStatusPublishInterval = Duration.ofSeconds(10);
 
 	/**
 	 * Order of the discovery client used by `CompositeDiscoveryClient` for sorting
@@ -208,6 +221,22 @@ public class ZookeeperDiscoveryProperties {
 		this.initialStatus = initialStatus;
 	}
 
+	public boolean isPublishInstanceHealthStatus() {
+		return this.publishInstanceHealthStatus;
+	}
+
+	public void setPublishInstanceHealthStatus(boolean publishInstanceHealthStatus) {
+		this.publishInstanceHealthStatus = publishInstanceHealthStatus;
+	}
+
+	public Duration getHealthStatusPublishInterval() {
+		return this.healthStatusPublishInterval;
+	}
+
+	public void setHealthStatusPublishInterval(Duration healthStatusPublishInterval) {
+		this.healthStatusPublishInterval = healthStatusPublishInterval;
+	}
+
 	public int getOrder() {
 		return this.order;
 	}
@@ -224,7 +253,9 @@ public class ZookeeperDiscoveryProperties {
 				+ this.instanceHost + '\'' + ", instancePort='" + this.instancePort + '\''
 				+ ", instanceSslPort='" + this.instanceSslPort + '\'' + ", metadata="
 				+ this.metadata + ", register=" + this.register + ", initialStatus="
-				+ this.initialStatus + ", order=" + this.order + '}';
+				+ this.initialStatus + ", publishInstanceHealthStatus="
+				+ this.publishInstanceHealthStatus + ", healthStatusPublishInterval="
+				+ this.healthStatusPublishInterval + ", order=" + this.order + '}';
 	}
 
 }

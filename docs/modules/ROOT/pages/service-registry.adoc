@@ -43,3 +43,9 @@ $ http POST http://localhost:8081/serviceregistry status=OUT_OF_SERVICE
 
 NOTE: The preceding example uses the `http` command from https://httpie.org.
 
+=== Automatic Instance Health Status Publishing
+
+Spring Cloud Zookeeper can also publish the instance status automatically from the Spring Boot Actuator `HealthEndpoint`.
+To enable this behavior, include `spring-boot-starter-actuator` and set `spring.cloud.zookeeper.discovery.publish-instance-health-status=true`.
+The polling interval defaults to `10s` and can be customized via `spring.cloud.zookeeper.discovery.health-status-publish-interval`.
+
